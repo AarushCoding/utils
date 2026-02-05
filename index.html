@@ -3,86 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal Number Formatter</title>
+    <title>Pro Text Formatter</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; max-width: 500px; margin: auto; background-color: #f4f7f6; }
-        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        h2 { margin-top: 0; color: #333; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 0.9em; color: #666; }
-        select, input { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 1em; }
-        .output-container { background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #eee; display: flex; align-items: center; justify-content: space-between; }
-        #result { font-size: 1.5em; font-weight: bold; color: #2d3436; word-break: break-all; }
-        button { background: #00b894; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; transition: background 0.2s; }
-        button:hover { background: #00947a; }
-        button:active { transform: scale(0.98); }
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --accent: #ff9f43;
+            --text: #e0e0e0;
+            --border: #333;
+        }
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0;
+        }
+        .card { 
+            background: var(--card); 
+            padding: 2rem; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+            width: 100%; max-width: 450px;
+            border: 1px solid var(--border);
+        }
+        h2 { margin-top: 0; color: var(--accent); font-size: 1.5rem; letter-spacing: -0.5px; }
+        label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: #888; text-transform: uppercase; font-weight: bold; }
+        select, input { 
+            width: 100%; padding: 12px; margin-bottom: 20px; 
+            border: 2px solid var(--border); border-radius: 8px; 
+            background: #252525; color: white; font-size: 1rem;
+            outline: none; transition: border-color 0.2s;
+        }
+        select:focus, input:focus { border-color: var(--accent); }
+        .output-box { 
+            background: #111; padding: 20px; border-radius: 8px; 
+            display: flex; align-items: center; justify-content: space-between;
+            border: 1px dashed var(--accent); margin-top: 10px;
+        }
+        #result { font-size: 1.4rem; font-weight: 500; color: #fff; overflow-x: auto; white-space: nowrap; padding-right: 10px; }
+        button { 
+            background: var(--accent); color: #000; border: none; 
+            padding: 10px 18px; border-radius: 6px; font-weight: bold;
+            cursor: pointer; transition: transform 0.1s, background 0.2s;
+            flex-shrink: 0;
+        }
+        button:hover { background: #ffab5e; }
+        button:active { transform: scale(0.95); }
+        .hint { font-size: 0.8rem; color: #666; margin-top: -10px; margin-bottom: 15px; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h2>Number Styler</h2>
+    <h2>Text Transformer</h2>
     
-    <label for="mode">Choose Style</label>
+    <label>Style</label>
     <select id="mode" onchange="convert()">
-        <option value="super">Superscript (¹²³)</option>
-        <option value="sub">Subscript (₁₂₃)</option>
-        <option value="fraction">Fractions (½, ⅓, ¼)</option>
-        <option value="circled">Circled (①②③)</option>
-        <option value="parentheses">Parentheses (⑴⑵⑶)</option>
+        <option value="super">Superscript (x²)</option>
+        <option value="sub">Subscript (H₂O)</option>
+        <option value="fraction">Auto-Fraction (1/2 → ½)</option>
+        <option value="smallCaps">Small Caps (ᴀʙᴄ)</option>
+        <option value="bubbles">Bubbles (ⓐⓑⓒ)</option>
+        <option value="monospace">Monospace (𝚝𝚎𝚡𝚝)</option>
     </select>
 
-    <label for="numInput">Enter Number</label>
-    <input type="text" id="numInput" placeholder="Type here..." oninput="convert()">
+    <label>Input</label>
+    <input type="text" id="userInput" placeholder="Type here..." oninput="convert()" autofocus>
+    <p class="hint" id="hintText">Supports letters, numbers, and symbols.</p>
 
-    <div class="output-container">
+    <div class="output-box">
         <span id="result"></span>
-        <button onclick="copyText()">Copy</button>
+        <button onclick="copyText()">COPY</button>
     </div>
 </div>
 
 <script>
     const maps = {
-        super: { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' },
-        sub: { '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉' },
-        circled: { '0':'⓪','1':'①','2':'②','3':'③','4':'④','5':'⑤','6':'⑥','7':'⑦','8':'⑧','9':'⑨' },
-        parentheses: { '1':'⑴','2':'⑵','3':'⑶','4':'⑷','5':'⑸','6':'⑹','7':'₇','8':'⑻','9':'⑼','0':'⑟' }
-    };
-
-    const fractions = {
-        "1/2": "½", "1/3": "⅓", "2/3": "⅔", "1/4": "¼", "3/4": "¾", 
-        "1/5": "⅕", "2/5": "⅖", "3/5": "⅗", "4/5": "⅘", "1/6": "⅙", 
-        "5/6": "⅚", "1/8": "⅛", "3/8": "⅜", "5/8": "⅝", "7/8": "⅞"
+        super: {
+            '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹',
+            'a':'ᵃ','b':'ᵇ','c':'ᶜ','d':'ᵈ','e':'ᵉ','f':'ᶠ','g':'ᵍ','h':'ʰ','i':'ⁱ','j':'ʲ','k':'ᵏ','l':'ˡ','m':'ᵐ','n':'ⁿ','o':'ᵒ','p':'ᵖ','r':'ʳ','s':'ˢ','t':'ᵗ','u':'ᵘ','v':'ᵛ','w':'ʷ','x':'ˣ','y':'ʸ','z':'ᶻ',
+            'A':'ᴬ','B':'ᴮ','D':'ᴰ','E':'ᴱ','G':'逐','H':'ᴴ','I':'ᴵ','J':'ᴶ','K':'ᴷ','L':'ᴸ','M':'ᴹ','N':'ᴺ','O':'ᴼ','P':'ᴾ','R':'ᴿ','T':'ᵀ','U':'ᵁ','V':'ⱽ','W':'ᵂ','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾'
+        },
+        sub: {
+            '0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉',
+            'a':'ₐ','e':'ₑ','h':'ₕ','i':'ᵢ','j':'ⱼ','k':'ₖ','l':'ₗ','m':'ₘ','n':'ₙ','o':'ₒ','p':'ₚ','r':'ᵣ','s':'ₛ','t':'ₜ','u':'ᵤ','v':'ᵥ','x':'ₓ',
+            '+':'₊','-':'₋','=':'₌','(':'₍',')':'₎'
+        },
+        smallCaps: {
+            'a':'ᴀ','b':'ʙ','c':'ᴄ','d':'ᴅ','e':'ᴇ','f':'ғ','g':'ɢ','h':'ʜ','i':'ɪ','j':'ᴊ','k':'ᴋ','l':'ʟ','m':'ᴍ','n':'ɴ','o':'ᴏ','p':'ᴘ','q':'ǫ','r':'ʀ','s':'s','t':'ᴛ','u':'ᴜ','v':'ᴠ','w':'ᴡ','x':'x','y':'ʏ','z':'ᴢ'
+        },
+        bubbles: {
+            'a':'ⓐ','b':'ⓑ','c':'ⓒ','d':'ⓓ','e':'ⓔ','f':'ⓕ','g':'ⓖ','h':'ⓗ','i':'ⓘ','j':'ⓙ','k':'ⓚ','l':'ⓛ','m':'ⓜ','n':'ⓝ','o':'ⓞ','p':'ⓟ','q':'ⓠ','r':'ⓡ','s':'ⓢ','t':'ⓣ','u':'ⓤ','v':'ⓥ','w':'ⓦ','x':'ⓧ','y':'ⓨ','z':'ⓩ',
+            '0':'⓪','1':'①','2':'②','3':'③','4':'④','5':'⑤','6':'⑥','7':'⑦','8':'⑧','9':'⑨'
+        },
+        monospace: {
+            'a':'𝚊','b':'𝚋','c':'𝚌','d':'𝚍','e':'𝚎','f':'𝚏','g':'𝚐','h':'𝚑','i':'𝚒','j':'𝚓','k':'𝚔','l':'𝚕','m':'𝚖','n':'𝚗','o':'𝚘','p':'𝚙','q':'𝚚','r':'𝚛','s':'𝚜','t':'𝚝','u':'𝚞','v':'𝚟','w':'𝚠','x':'𝚡','y':'𝚢','z':'𝚣',
+            'A':'𝙰','B':'𝙱','C':'𝙲','D':'𝙳','E':'𝙴','F':'𝙵','G':'𝙶','H':'𝙷','I':'𝙸','J':'𝙹','K':'𝙺','L':'𝙻','M':'𝙼','N':'𝙽','O':'𝙾','P':'𝙿','Q':'𝚀','R':'𝚁','S':'𝚂','T':'𝚃','U':'𝚄','V':'𝚅','W':'𝚆','X':'𝚇','Y':'𝚈','Z':'𝚉',
+            '0':'𝟶','1':'𝟷','2':'𝟸','3':'𝟹','4':'𝟺','5':'𝟻','6':'𝟼','7':'𝟽','8':'𝟾','9':'𝟿'
+        }
     };
 
     function convert() {
-        const input = document.getElementById('numInput').value;
+        const input = document.getElementById('userInput').value;
         const mode = document.getElementById('mode').value;
         const display = document.getElementById('result');
         let output = '';
 
-        if (mode === 'fraction') {
-            // Check if the input matches a known fraction, otherwise show original
-            output = fractions[input] || input;
+        if (mode === 'fraction' && input.includes('/')) {
+            // Dynamic Fraction Logic
+            const parts = input.split('/');
+            if(parts.length === 2) {
+                const num = parts[0].split('').map(c => maps.super[c] || c).join('');
+                const den = parts[1].split('').map(c => maps.sub[c] || c).join('');
+                output = num + '⁄' + den; // Uses the Unicode Fraction Slash
+            } else {
+                output = input;
+            }
         } else {
-            const currentMap = maps[mode];
+            const currentMap = maps[mode] || {};
             for (let char of input) {
-                output += currentMap[char] || char;
+                output += currentMap[char] || currentMap[char.toLowerCase()] || char;
             }
         }
-        
-        display.innerText = output;
+        display.innerText = output || '...';
     }
 
     function copyText() {
         const text = document.getElementById('result').innerText;
-        if (!text) return;
+        if (!text || text === '...') return;
         navigator.clipboard.writeText(text);
         
-        // Visual feedback
         const btn = document.querySelector('button');
-        const originalText = btn.innerText;
-        btn.innerText = "Saved!";
-        setTimeout(() => btn.innerText = originalText, 1500);
+        btn.innerText = "COPIED!";
+        setTimeout(() => btn.innerText = "COPY", 1000);
     }
 </script>
 
